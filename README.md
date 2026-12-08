@@ -40,6 +40,9 @@ El código es algo más complicado de lo estrictamente necesario, porque se ha p
 
 El código está preparado para que los tres códigos se ejecuten en el mismo portátil. En un escenario real, el servidor se ejecutaría en una máquina con IP pública, a la que tanto emisor como receptores se conectarían.    
 
+<img width="3328" height="1396" alt="escenario2" src="https://github.com/user-attachments/assets/7d90296e-7f85-42b5-a31b-466d51c036a2" />
+
+
 ## Escenario 3: Emisor y receptor en diferentes LAN, pero necesitan servidor STUN    
 
 El escenario anterior tiene el problema de que al estar emisor y receptor en diferentes LAN puede ser imposible canalizar el flujo de datos sin más información sobre cómo enrutar los paquetes. Que el emisor y el receptor intercambien sus IP no será suficiente en la mayoría de los casos, al ser IPs de diferentes LANs. La conexión solo podrá establecerse en algunos casos particulares (por ejemplo, si todos los implicados están en misma VPN).    
