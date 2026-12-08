@@ -27,6 +27,9 @@ El proceso es esencialmente el siguiente:
 4. Cuando el receptor recibe la oferta responde con una aceptación. En ese proceso de señalización, la oferta y la aceptación contienen información (por ejemplo, IPs) que permite a WebRTC establecer el flujo de datos UDP.
 5. Acabado el proceso de señalización, el emisor envía los frames al receptor. La variable *FPS* indica cuántos frames se enviarán por segundo. En el código que se facilita ese valor es 5, por lo que la fluidez será escasa. Será necesario subir ese valor significativamente.
    
+   <img width="3328" height="1035" alt="escenario1" src="https://github.com/user-attachments/assets/f1b6190b-6db8-49d9-91f7-92182db92df9" />
+
+   
 # Escenario 2: Emisor y receptor conectados a distintas LANs    
 
 En este caso emisor y receptor no pueden conectarse directamente para realizar el proceso de señalización. Es necesario usar un servidor con IP pública al que puedan conectarse ambos. Ese servidor hará de intermediario durante el proceso de señalización. Por eso se denomina servidor de señalización.    
