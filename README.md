@@ -118,6 +118,8 @@ configC = RTCConfiguration(
 pc = RTCPeerConnection(configuration=configA)
 ```
 
+  <img width="3328" height="1396" alt="escenario3" src="https://github.com/user-attachments/assets/18cba9b7-0303-4a81-bc97-10a5f2b67c73" />
+
 ## Escenario 4: Se necesita servidor TURN   
 
 Si emisor y receptor están en LAN diferentes, en ocasiones no es suficiente con la información proporcionada por el servidor STUN para establecer la conexión. Eso ocurre cuando las LANs implicadas tienen restricciones de accesibilidad, debido a cortafuegos. En esas ocasiones es necesario la colaboración de un servidor TURN (*Traversal Using Relays around NAT*).    
@@ -130,7 +132,10 @@ https://www.metered.ca/tools/openrelay/
  
 En el script *test_ICE.py* puede encontrarse también la configuración *configD* que muestra cómo usar un servidor TURN, proporcionando claves de acceso para una cuenta de demostración. Cualquiera puede registrarse y obtener sus propias claves de acceso. Si en el programa de test se usa esa configuración entonces se obtendrán candidatos de tipo *relay* (además de los candidatos de tipo *host* y *srflx*).     
 
-No se proporcionan códigos para el escenario 4, porque son exactamente los mismos que los códigos del escenario 3, excepto la configuración de la conexión (debe usarse *configD*).    
+No se proporcionan códigos para el escenario 4, porque son exactamente los mismos que los códigos del escenario 3, excepto la configuración de la conexión (debe usarse *configD*).     
+
+<img width="3433" height="1447" alt="escenario4" src="https://github.com/user-attachments/assets/519572a3-b368-48cc-9c78-c5fc1763a262" />
+
 
 ## Escenario 5: El caso de las web apps    
 
@@ -143,6 +148,9 @@ El emisor del video es ligeramente diferente a los casos anteriores porque la se
 El código javascript del cliente web también implementa la lógica de la señalización, aunque usa una librería diferente a la que se usa en Python (*aiortc*), por lo que las funciones son algo distintas.    
  
 El código puede probarse poniendo en marcha en el mismo portátil el emisor, el servidor web, conectando el dispositivo móvil a la misma Wifi que el portátil y accediendo con el navegador a la IP/puerto que muestre el servidor al ponerse en marcha. Naturalmente, en un entorno de producción el servidor debe estar instalado en una máquina con IP pública para que puedan conectarse desde cualquier sitio con conexión a internet tanto el emisor como los navegadores.   
+
+ <img width="3776" height="1578" alt="escenario5" src="https://github.com/user-attachments/assets/6d7b1095-f8e7-492c-8aff-fc8e49994630" />
+
 
 ## Observaciones adicionales    
 
