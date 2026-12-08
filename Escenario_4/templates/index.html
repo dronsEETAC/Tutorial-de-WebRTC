@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Receptor WebRTC</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            background: #202020;
+            color: white;
+            margin: 20px;
+        }
+
+        video {
+            width: 95%;
+            max-width: 900px;
+            background: black;
+            border: 2px solid #555;
+            border-radius: 8px;
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 18px;
+            margin: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Receptor WebRTC</h1>
+
+    <p id="estado">Desconectado</p>
+
+    <button onclick="conectar()">Conectar al dron</button>
+
+    <br>
+
+    <video id="video" autoplay playsinline controls></video>
+
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+    <script>
+
+        let socket = null;
+        let pc = null;
+        let receptorId = null;
+
+        const video = document.getElementById("video");
+        const estado = document.getElementById("estado");
+
+        function mostrarEstado(mensaje) {
+            estado.innerText = mensaje;
+        }
+
+        function esperarICE() {
+
+            return new Promise(resolve => {
+
+                if (pc.iceGatheringState === "complete") {
+                    resolve();
+                    return;
+                }
+
+                function comprobar() {
+
+                    if (pc.iceGatheringState === "complete") {
+                        pc.removeEventListener(
+                            "icegatheringstatechange",
+                            comprobar
+                        );
+                        resolve();
+                    }
+                }
+
+                pc.addEventListener(
+                    "icegatheringstatechange",
+                    comprobar
+                );
+            });
+        }
+
+        function conectar() {
+
+            mostrarEstado("Conectando al servidor...");
+
+            socket = io();
+
+            socket.on("connect", function() {
+
+                console.log("Conectado al servidor");
+
+                socket.emit("registro", {
+                    role: "receptor"
+                });
+
+                mostrarEstado("Registrado. Esperando al emisor...");
+            });
+
+            socket.on("sdp", async function(data) {
+
+                receptorId = data.id;
+
+                mostrarEstado("Oferta recibida. Negociando...");
+
+                pc = new RTCPeerConnection({
+
+                    iceServers: [
+                        {
+                            urls: "stun:stun.l.google.com:19302"
+                        }
+                    ]
+
+                });
+
+                pc.ontrack = function(event) {
+
+                    video.srcObject = event.streams[0];
+
+                    mostrarEstado("¡Vídeo recibido!");
+                };
+
+                pc.onconnectionstatechange = function() {
+
+                    console.log("Estado WebRTC:", pc.connectionState);
+
+                    if (pc.connectionState === "connected") {
+                        mostrarEstado("Conectado al dron");
+                    }
+
+                    if (pc.connectionState === "failed") {
+                        mostrarEstado("Error en WebRTC");
+                    }
+
+                    if (pc.connectionState === "disconnected") {
+                        mostrarEstado("Conexión interrumpida");
+                    }
+                };
+
+                await pc.setRemoteDescription({
+
+                    type: data.sdp_type,
+                    sdp: data.sdp
+
+                });
+
+                const answer = await pc.createAnswer();
+
+                await pc.setLocalDescription(answer);
+                // espero a tener candidatos para enviar la respuesta al emisor
+                await esperarICE();
+
+                socket.emit("signal", {
+
+                    role: "receptor",
+                    id: receptorId,
+                    sdp: pc.localDescription.sdp,
+                    sdp_type: pc.localDescription.type
+
+                });
+
+                mostrarEstado("Respuesta enviada. Conectando...");
+            });
+
+            socket.on("disconnect", function() {
+                mostrarEstado("Servidor desconectado");
+            });
+        }
+
+    </script>
+
+</body>
+</html>
