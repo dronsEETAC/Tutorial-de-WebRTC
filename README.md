@@ -4,14 +4,14 @@
 
 La transmisión de video es una de las funcionalidades principales en muchas aplicaciones de los drones. El caso particular de la transmisión del stream de video a través de internet es particularmente importante porque permite a personas que están físicamente lejos ver las imágenes en tiempo real. Existen varias tecnologías que permiten implementar esta funcionalidad. En este tutorial vamos a aprender cómo funciona WebRTC.   
  
-WebRTC (*Web Real-Time Communication*) es una tecnología que permite transmitir audio, vídeo y datos en tiempo real a través de internet con muy poca latencia. A groso modo el funcionamiento es el siguiente:   
+WebRTC (*Web Real-Time Communication*) es una tecnología que permite transmitir audio, vídeo y datos en tiempo real a través de internet con muy poca latencia. A grandes rasgos el funcionamiento es el siguiente:   
 
 1. El emisor y el receptor intercambian información sobre sus ubicaciones en internet (por ejemplo, sus IP). A ese proceso le llamamos señalización.
 2. Una vez se han puesto de acuerdo entonces se establece un flujo de datos (por ejemplo, frames de video) usando UDP.
    
-Como es bien sabido, el protocolo UDP no se ocupa de recuperar paquetes perdidos (como sí que hace TCP). A cambio, permite una mayor fluidez en al tráfico de datos, lo cual es ideal para transmisión de video, puesto que la pérdida de algún frame no es grave y una pobre fluidez sí que lo es.    
+Como es bien sabido, el protocolo UDP no se ocupa de recuperar paquetes perdidos (como sí que hace TCP). A cambio, permite una mayor fluidez en el tráfico de datos, lo cual es ideal para transmisión de video, puesto que la pérdida de algún frame no es grave y una pobre fluidez sí que lo es.    
 
-Para el estudio de WebRTC vamos a considerar a continuación 4 escenarios de complejidad creciente, que se describen en los apartados siguientes.  
+Para el estudio de WebRTC vamos a considerar a continuación 5 escenarios de complejidad creciente, que se describen en los apartados siguientes.  
 
 ## Escenario 1: Emisor y receptor conectados a la misma LAN   
 
@@ -30,13 +30,13 @@ El proceso es esencialmente el siguiente:
    <img width="1500" height="500" alt="escenario1" src="https://github.com/user-attachments/assets/f1b6190b-6db8-49d9-91f7-92182db92df9" />
 
    
-# Escenario 2: Emisor y receptor conectados a distintas LANs    
+## Escenario 2: Emisor y receptor conectados a distintas LANs    
 
 En este caso emisor y receptor no pueden conectarse directamente para realizar el proceso de señalización. Es necesario usar un servidor con IP pública al que puedan conectarse ambos. Ese servidor hará de intermediario durante el proceso de señalización. Por eso se denomina servidor de señalización.    
 
 Los códigos correspondientes a este escenario (emisor, receptor y servidor de señalización) están en la carpeta *Escenario_2*. La idea principal es sencilla. Tanto emisor como receptor se conectan al servidor que lo único que hace es encaminar de uno a otro los mensajes que se envían (oferta y aceptación) durante el proceso de señalización. En este caso, los mensajes deben estar etiquetados con un campo que llamamos *“role”* para que el servidor sepa de dónde viene cada mensaje.   
 
-El código es algo más complicado de lo estrictamente necesario, porque se ha previsto que pueda haber varios receptores. Para ello, el servidor mantiene una lista de receptores conectados y el emisor mantiene una lista de ofertas. Los mensajes están también etiquetados con un identificador de receptor. Por ejemplo, cuando el servidor recibe la conexión de un nuevo receptor envía un mensaje al servidor indicando que debe enviar una oferta a un nuevo receptor. El emisor prepara la oferta, la envía y la guarda. El servidor reenvía la oferta al receptor correspondiente y luego reenvía su respuesta al emisor. Finalmente, el emisor registra el nuevo track para enviar el stream de video al nuevo receptor. La complejidad añadida se debe a esta gestión de ofertas y aceptaciones de diferentes receptores.     
+El código es algo más complicado de lo estrictamente necesario, porque se ha previsto que pueda haber varios receptores. Para ello, el servidor mantiene una lista de receptores conectados y el emisor mantiene una lista de ofertas. Los mensajes están también etiquetados con un identificador de receptor. Por ejemplo, cuando el servidor recibe la conexión de un nuevo receptor envía un mensaje al emisor indicando que debe enviar una oferta a un nuevo receptor. El emisor prepara la oferta, la envía y la guarda. El servidor reenvía la oferta al receptor correspondiente y luego reenvía su respuesta al emisor. Finalmente, el emisor registra el nuevo track para enviar el stream de video al nuevo receptor. La complejidad añadida se debe a esta gestión de ofertas y aceptaciones de diferentes receptores.     
 
 El código está preparado para que los tres códigos se ejecuten en el mismo portátil. En un escenario real, el servidor se ejecutaría en una máquina con IP pública, a la que tanto emisor como receptores se conectarían.    
 
@@ -50,8 +50,8 @@ El escenario anterior tiene el problema de que al estar emisor y receptor en dif
 En general, el emisor y el receptor necesitarán el apoyo de un servidor STUN (*Session Traversal Utilities for NAT*) cuyo rol es ayudar a un dispositivo a descubrir la dirección IP pública y el puerto desde el que es visible en Internet. El proceso es el siguiente:    
 
 1. El emisor se conecta a un servidor STUN que le envía candidatos ICE (*Interactive Connectivity Establishment*). Cada candidato es una estructura de datos con información sobre una posible vía de acceso al emisor desde internet. Puesto que puede haber varias vías, el servidor STUN puede facilitar varios candidatos.
-2. El emisor acumumula los candidatos que le envía el servidor STUN y cuando los tiene todos los envía en la propia oferta al receptor, a través del servidor de señalización.
-3. El receptor también pide candidatos a un servidor STUN, los acumula y y los envía al emisor en la pripia aceptación.
+2. El emisor acumula los candidatos que le envía el servidor STUN y cuando los tiene todos los envía en la propia oferta al receptor, a través del servidor de señalización.
+3. El receptor también pide candidatos a un servidor STUN, los acumula y los envía al emisor en la propia aceptación.
 4. Con esta información, emisor y receptor ya sí pueden establecer el flujo de datos por UDP.
    
 Existen servidores STUN públicos y gratuitos ideales para realizar pruebas, como las que contiene este tutorial. Uno recomendado es este:   
@@ -62,7 +62,7 @@ También hay páginas web que permiten explorar el concepto. Por ejemplo, esta:
 
 https://openreplay.com/es/tools/webrtc-ice-test/    
  
-Usando esta web se pueden pedir candidatos para el propio portátil al servidos STUN de Google. Entre las respuestas que se obtienen aparecerán candidatos de tipo *host* y de tipo *srflix*. Los de tipo *host* indican la IP/puerto local en el que puede encontrarse el portátil. Estos candidatos son suficientes para el caso de que emisor y receptor estén en la misma LAN (el escenario 1). Cada candidato *srflix* indica en qué IP/puerto público puede encontrase el portátil desde internet. Estos son los candidatos que se necesitan cuando emisor y receptor están en distintas LAN.     
+Usando esta web se pueden pedir candidatos para el propio portátil al servidor STUN de Google. Entre las respuestas que se obtienen aparecerán candidatos de tipo *host* y de tipo *srflx*. Los de tipo *host* indican la IP/puerto local en el que puede encontrarse el portátil. Estos candidatos son suficientes para el caso de que emisor y receptor estén en la misma LAN (el escenario 1). Cada candidato *srflx* indica en qué IP/puerto público puede encontrarse el portátil desde internet. Estos son los candidatos que se necesitan cuando emisor y receptor están en distintas LAN.     
  
 Veamos ahora los códigos de emisor, receptor y servidor de señalización. Para empezar, el emisor pide ayuda del servidor STUN de Google. Lo hace para cada conexión con un nuevo receptor. Cuando el emisor ejecuta esta operación:
 ```
@@ -84,7 +84,7 @@ Una vez intercambiados los candidatos mediante el proceso descrito, WebRTC se en
 
 Es importante entender que incluso aunque no se solicite el soporte del servidor STUN, como ocurre en los escenarios 1 y 2, WebRTC usa candidatos de tipo *host*, que obtiene sin necesidad del servidor STUN. Eso puede comprobarse usando en los códigos de los escenarios 1 y 2 las funciones de mostrar en consola los candidatos.   
 
-Sobre el papel, en los escenarios 1 y 2 solo deberían aparecer candidatos de tipo *host*. Sin embargo, puede observarse que también aparecen candidatos de tipo *srflx*. Esto se debe a que, en realidad, WebRTC usa por defecto el servidor STUN de Google, aunque no lo indiquemos al crear la conexión. Por tanto, el escenario 3 también funcionaría aunque no explicitemos el uso del servidor STUN. No obstante, conviene aprender cómo solicitar el apoyo de un servidor STUN que no necesariamente tiene por qué ser el de Google.    
+Sobre el papel, en los escenarios 1 y 2 solo deberían aparecer candidatos de tipo *host*. Sin embargo, puede observarse que también aparecen candidatos de tipo *srflx*. Esto se debe a que, en realidad, la librería aiortc usa por defecto el servidor STUN de Google, aunque no lo indiquemos al crear la conexión. Por tanto, el escenario 3 también funcionaría aunque no explicitemos el uso del servidor STUN. No obstante, conviene aprender cómo solicitar el apoyo de un servidor STUN que no necesariamente tiene por qué ser el de Google.    
 
 El script *test_ICE.py* permite experimentar con esta cuestión. Aparecen tres configuraciones para la conexión:     
 ```
@@ -165,7 +165,7 @@ configE = RTCConfiguration(iceServers=[
 ```
 Naturalmente, esta configuración debe usarse tanto en el emisor como en el receptor.
 
-La transmision via WebRTC puede ser también adecuada para otros flujos de datos para los que no es grave la pérdida de algunos, a cambio de tener mayor fluidez. Ese puede ser el caso de los datos de telemetría procedentes del dron. Los paquetes de telemetría pueden llegar con alta frecuencia. No es grave perder un paquete de telemetría porque no tardará en llegar el siguiente con datos actualizados.
+La transmisión via WebRTC puede ser también adecuada para otros flujos de datos para los que no es grave la pérdida de algunos, a cambio de tener mayor fluidez. Ese puede ser el caso de los datos de telemetría procedentes del dron. Los paquetes de telemetría pueden llegar con alta frecuencia. No es grave perder un paquete de telemetría porque no tardará en llegar el siguiente con datos actualizados.
 La transferencia de datos por WebRTC, como por ejemplo los datos de telemetría, puede realizarse abriendo un *Channel*. Queda como ejercicio averiguar cómo usar el mecanismo y preparar un ejemplo demostrartivo.
 
 
