@@ -32,21 +32,6 @@ El proceso es esencialmente el siguiente:
    
 ## Escenario 2: Emisor y receptor conectados a distintas LANs    
 
-```mermaid
-sequenceDiagram
-    participant E as Emisor
-    participant S as Servidor de señalización
-    participant R as Receptor
-    E->>S: registro (role=emisor)
-    R->>S: peticion
-    S->>E: receptor (id)
-    E->>S: oferta SDP (id)
-    S->>R: oferta SDP
-    R->>S: respuesta SDP
-    S->>E: respuesta SDP (id)
-    Note over E,R: Fin de la señalización
-    E-->>R: vídeo (SRTP sobre UDP, directo entre emisor y receptor)
-```
 En este caso emisor y receptor no pueden conectarse directamente para realizar el proceso de señalización. Es necesario usar un servidor con IP pública al que puedan conectarse ambos. Ese servidor hará de intermediario durante el proceso de señalización. Por eso se denomina servidor de señalización.    
 
 Los códigos correspondientes a este escenario (emisor, receptor y servidor de señalización) están en la carpeta *Escenario_2*. La idea principal es sencilla. Tanto emisor como receptor se conectan al servidor que lo único que hace es encaminar de uno a otro los mensajes que se envían (oferta y aceptación) durante el proceso de señalización. En este caso, los mensajes deben estar etiquetados con un campo que llamamos *“role”* para que el servidor sepa de dónde viene cada mensaje.   
